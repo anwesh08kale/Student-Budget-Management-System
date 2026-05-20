@@ -1,0 +1,73 @@
+﻿@page
+@model RegisterModel
+
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="auth-page">
+
+    <div class="auth-card">
+
+        <h1 class="auth-title">Create Account</h1>
+
+        <p class="auth-subtitle">
+            Start tracking your expenses and managing your student budget.
+        </p>
+
+        <form id="registerForm"
+              asp-route-returnUrl="@Model.ReturnUrl"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"
+                 role="alert"></div>
+
+            <div class="mb-3">
+                <input asp-for="Input.Email"
+                       class="form-control auth-input"
+                       placeholder="Email address" />
+
+                <span asp-validation-for="Input.Email"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <input asp-for="Input.Password"
+                       class="form-control auth-input"
+                       placeholder="Password" />
+
+                <span asp-validation-for="Input.Password"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-4">
+                <input asp-for="Input.ConfirmPassword"
+                       class="form-control auth-input"
+                       placeholder="Confirm Password" />
+
+                <span asp-validation-for="Input.ConfirmPassword"
+                      class="text-danger"></span>
+            </div>
+
+            <button id="registerSubmit"
+                    type="submit"
+                    class="btn btn-success w-100 auth-btn">
+                Create Account
+            </button>
+
+            <div class="auth-links mt-4">
+                <a asp-page="./Login">
+                    Already have an account?
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

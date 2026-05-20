@@ -1,0 +1,13 @@
+@model StudentBudgetSystem.Models.CategoryBudget
+@{ ViewData["Title"] = "Delete Category Limit"; }
+
+<div class="container py-4" style="max-width:480px">
+    <h1 style="font-size:1.65rem;font-weight:800" class="mb-3">Delete limit for @Model.Category?</h1>
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:1.5rem">
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger" style="border-radius:10px">Delete</button>
+            <a asp-action="Index" class="ms-2">Cancel</a>
+        </form>
+    </div>
+</div>

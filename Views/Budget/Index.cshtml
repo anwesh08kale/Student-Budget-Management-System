@@ -1,0 +1,203 @@
+﻿@model StudentBudgetSystem.Models.Budget
+
+@{
+    ViewData["Title"] = "Set Budget";
+    decimal currentLimit    = Model?.MonthlyLimit ?? 0m;
+    decimal suggestedBudget = ViewBag.SuggestedBudget as decimal? ?? 0m;
+}
+
+<style>
+    :root {
+        --brand-green:       #1e6641;
+        --brand-green-light: #2d8653;
+        --brand-green-pale:  #e8f5ee;
+        --surface:           #f0f4f8;
+        --card-bg:           #ffffff;
+        --text-primary:      #111827;
+        --text-muted:        #6b7280;
+        --border:            #e5e7eb;
+    }
+
+    .budget-page-wrap {
+        min-height: calc(100vh - 120px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+    }
+    .budget-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 2.5rem 2.25rem 2rem;
+        width: 100%;
+        max-width: 480px;
+        box-shadow: 0 4px 32px rgba(0,0,0,.07);
+    }
+    .budget-icon-wrap {
+        width: 60px; height: 60px;
+        background: var(--brand-green-pale);
+        border-radius: 16px;
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 1.4rem;
+    }
+    .budget-card h2 {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        text-align: center;
+        margin-bottom: .45rem;
+    }
+    .budget-card .subtitle {
+        text-align: center;
+        color: var(--text-muted);
+        font-size: .9rem;
+        margin-bottom: 1.75rem;
+    }
+    .budget-input-group {
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        transition: border-color .15s, box-shadow .15s;
+        background: #fff;
+    }
+    .budget-input-group:focus-within {
+        border-color: var(--brand-green);
+        box-shadow: 0 0 0 3px rgba(30,102,65,.12);
+    }
+    .budget-input-group .prefix {
+        padding: .7rem .9rem;
+        background: #f9fafb;
+        border-right: 1.5px solid var(--border);
+        font-weight: 600;
+        color: var(--text-muted);
+        font-size: 1rem;
+        user-select: none;
+    }
+    .budget-input-group input {
+        border: none;
+        outline: none;
+        width: 100%;
+        padding: .7rem .9rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        background: transparent;
+    }
+    .budget-input-group input::-webkit-inner-spin-button,
+    .budget-input-group input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    .suggestion-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        margin-top: .55rem;
+        font-size: .78rem;
+        color: var(--text-muted);
+    }
+    .suggestion-pill .pill-badge {
+        background: var(--brand-green-pale);
+        color: var(--brand-green);
+        font-weight: 600;
+        padding: .15em .55em;
+        border-radius: 20px;
+    }
+    .btn-save-budget {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: .4rem;
+        width: 100%;
+        padding: .75rem 1rem;
+        background: var(--brand-green);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: .95rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background .15s;
+        margin-top: 1.4rem;
+    }
+    .btn-save-budget:hover { background: var(--brand-green-light); color: #fff; }
+    .btn-cancel-budget {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: .68rem 1rem;
+        background: transparent;
+        color: var(--brand-green);
+        border: 1.5px solid var(--brand-green);
+        border-radius: 10px;
+        font-size: .9rem;
+        font-weight: 600;
+        transition: background .15s;
+        text-decoration: none;
+        margin-top: .65rem;
+    }
+    .btn-cancel-budget:hover { background: var(--brand-green-pale); color: var(--brand-green); }
+    .field-label {
+        font-size: .82rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: .45rem;
+        display: block;
+    }
+</style>
+
+<div class="budget-page-wrap">
+    <div class="budget-card">
+
+        <div class="budget-icon-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="#1e6641" viewBox="0 0 16 16">
+                <path d="M1 3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1H1zm7 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>
+                <path d="M0 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V5zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V7a2 2 0 0 1-2-2H3z"/>
+            </svg>
+        </div>
+
+        <h2>Set Monthly Budget</h2>
+        <p class="subtitle">Define your spending limit to stay on track this month.</p>
+
+        @* Posts to Budget/Save — parameter name matches controller action parameter 'monthlyLimit' *@
+        <form method="post" asp-controller="Budget" asp-action="Save">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-1">
+                <label class="field-label" for="monthlyLimit">Monthly Budget</label>
+                <div class="budget-input-group">
+                    <span class="prefix">&#8377;</span>
+                    <input type="number"
+                           id="monthlyLimit"
+                           name="monthlyLimit"
+                           step="0.01"
+                           min="0"
+                           value="@(currentLimit > 0 ? currentLimit.ToString("F2") : "")"
+                           placeholder="0.00"
+                           required />
+                </div>
+                @if (suggestedBudget > 0)
+                {
+                    <div class="suggestion-pill">
+                        Suggested based on past expenses:
+                        <span class="pill-badge">&#8377;@suggestedBudget.ToString("N2")</span>
+                    </div>
+                }
+            </div>
+
+            <button type="submit" class="btn-save-budget">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M2 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H9.5a1 1 0 0 0-1 1v7.293l2.646-2.647a.5.5 0 0 1 .708.708l-3.5 3.5a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L7.5 9.293V2a2 2 0 0 1 2-2H14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h2.5a.5.5 0 0 1 0 1H2z"/>
+                </svg>
+                Save Budget
+            </button>
+        </form>
+
+        <a asp-controller="Dashboard" asp-action="Index" class="btn-cancel-budget">
+            Cancel
+        </a>
+
+    </div>
+</div>

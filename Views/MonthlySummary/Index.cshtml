@@ -1,0 +1,149 @@
+@model StudentBudgetSystem.Models.MonthlySummaryViewModel
+
+@{
+    ViewData["Title"] = "Monthly Report";
+    var breakdown = Model.CategoryBreakdown ?? new Dictionary<string, decimal>();
+    var totalCat = breakdown.Values.Sum();
+}
+
+<style>
+    :root { --brand-green: #1e6641; --card-bg: #fff; --text-muted: #6b7280; --border: #e5e7eb; }
+    .stat-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; height: 100%; }
+    .stat-label { font-size: .72rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); }
+    .stat-value { font-size: 1.5rem; font-weight: 800; }
+    .month-nav { display: flex; align-items: center; gap: .75rem; }
+    .month-nav-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+        background: #fff; color: var(--brand-green); display: inline-flex; align-items: center;
+        justify-content: center; text-decoration: none; }
+    .month-nav-btn.disabled { opacity: .35; pointer-events: none; }
+    .report-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .pct-bar { height: 8px; border-radius: 99px; background: #e5e7eb; overflow: hidden; }
+    .pct-fill { height: 100%; background: var(--brand-green); border-radius: 99px; }
+    .btn-outline-green {
+        border: 1.5px solid var(--brand-green); color: var(--brand-green); background: #fff;
+        border-radius: 10px; padding: .5rem 1rem; font-size: .88rem; font-weight: 600; text-decoration: none;
+    }
+    .btn-outline-green:hover { background: #e8f5ee; color: var(--brand-green); }
+</style>
+
+<div class="container-fluid px-3 px-md-4 py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 style="font-weight:800;font-size:1.65rem">Monthly Summary</h1>
+            <p class="text-muted mb-0">@Model.MonthName &middot; @((int)Model.SpendingPercentage)% of budget used</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <div class="month-nav">
+                <a class="month-nav-btn" asp-action="Index" asp-route-month="@Model.PrevMonth" asp-route-year="@Model.PrevYear">&#8592;</a>
+                <span style="font-weight:700;min-width:140px;text-align:center">@Model.MonthName</span>
+                @if (Model.HasNextMonth)
+                {
+                    <a class="month-nav-btn" asp-action="Index" asp-route-month="@Model.NextMonth" asp-route-year="@Model.NextYear">&#8594;</a>
+                }
+                else
+                {
+                    <span class="month-nav-btn disabled">&#8594;</span>
+                }
+            </div>
+            <a asp-action="ExportCsv" asp-route-month="@Model.Month" asp-route-year="@Model.Year" class="btn-outline-green">Export Month CSV</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-label">Total Spent</div>
+                <div class="stat-value">&#8377;@Model.TotalSpent.ToString("N0")</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-label">Budget</div>
+                <div class="stat-value">&#8377;@Model.MonthlyBudget.ToString("N0")</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-label">Remaining</div>
+                <div class="stat-value">&#8377;@Model.Remaining.ToString("N0")</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-label">Transactions</div>
+                <div class="stat-value">@Model.TotalTransactions</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">Highest Expense</div>
+                <div class="stat-value">&#8377;@Model.HighestExpense.ToString("N0")</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">Top Category</div>
+                <div class="stat-value" style="font-size:1.2rem">@(Model.TopCategory ?? "—")</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">Avg Daily</div>
+                <div class="stat-value">&#8377;@Model.AverageDaily.ToString("N0")</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="report-card mb-4 p-4">
+        <h5 style="font-weight:700;margin-bottom:1rem">Category Breakdown</h5>
+        @if (!breakdown.Any())
+        {
+            <p class="text-muted mb-0">No spending this month.</p>
+        }
+        @foreach (var kvp in breakdown.OrderByDescending(x => x.Value))
+        {
+            var pct = totalCat > 0 ? (kvp.Value / totalCat) * 100 : 0;
+            <div class="mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                    <span>@kvp.Key</span>
+                    <span class="fw-semibold">&#8377;@kvp.Value.ToString("N0") (@pct.ToString("N0")%)</span>
+                </div>
+                <div class="pct-bar"><div class="pct-fill" style="width:@pct%"></div></div>
+            </div>
+        }
+    </div>
+
+    <div class="report-card">
+        <div class="p-3 border-bottom" style="font-weight:700">All Expenses</div>
+        <div class="table-responsive">
+            <table class="table table-borderless mb-0">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!(Model.AllExpenses?.Any() ?? false))
+                    {
+                        <tr><td colspan="4" class="text-center py-4 text-muted">No expenses recorded.</td></tr>
+                    }
+                    @foreach (var e in Model.AllExpenses ?? Enumerable.Empty<StudentBudgetSystem.Models.Expense>())
+                    {
+                        <tr>
+                            <td>@e.Title</td>
+                            <td>@e.Category</td>
+                            <td>@e.Date.ToString("dd MMM yyyy")</td>
+                            <td class="text-end fw-semibold">&#8377;@e.Amount.ToString("N1")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

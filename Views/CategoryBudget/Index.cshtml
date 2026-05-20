@@ -1,0 +1,62 @@
+@model StudentBudgetSystem.Models.CategoryBudgetIndexViewModel
+@{
+    ViewData["Title"] = "Category Limits";
+    var sym = Model.CurrencySymbol;
+}
+
+<style>
+    :root { --brand-green: #1e6641; --border: #e5e7eb; --surface: #f0f4f8; }
+    body { background: var(--surface); font-family: 'Segoe UI', system-ui, sans-serif; }
+    .card-table { background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .btn-green { background: var(--brand-green); color: #fff; border-radius: 10px; padding: .5rem 1rem; font-weight: 600; text-decoration: none; }
+    .pct-bar { height: 8px; background: #e5e7eb; border-radius: 99px; overflow: hidden; min-width: 100px; }
+    .pct-fill { height: 100%; border-radius: 99px; background: var(--brand-green); }
+    .pct-fill.over { background: #e11d48; }
+</style>
+
+<div class="container-fluid px-3 px-md-4 py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 style="font-size:1.65rem;font-weight:800">Category Limits</h1>
+        <a asp-action="Create" class="btn-green">+ Add Limit</a>
+    </div>
+    <div class="card-table table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Limit</th>
+                    <th>Spent (this month)</th>
+                    <th>% Used</th>
+                    <th>Usage</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Rows.Any())
+                {
+                    <tr><td colspan="6" class="text-center py-4 text-muted">No category limits set.</td></tr>
+                }
+                @foreach (var r in Model.Rows)
+                {
+                    var pct = (int)Math.Min(100, r.PercentUsed);
+                    <tr>
+                        <td>@r.Category</td>
+                        <td>@sym@r.MonthlyLimit.ToString("N0")</td>
+                        <td>@sym@r.CurrentMonthSpent.ToString("N0")</td>
+                        <td class="@(r.IsExceeded ? "text-danger fw-bold" : "")">@pct%</td>
+                        <td>
+                            <div class="pct-bar">
+                                <div class="pct-fill @(r.IsExceeded ? "over" : "")" style="width:@pct%"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@r.Id">Edit</a>
+                            <span class="text-muted">|</span>
+                            <a asp-action="Delete" asp-route-id="@r.Id" class="text-danger">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

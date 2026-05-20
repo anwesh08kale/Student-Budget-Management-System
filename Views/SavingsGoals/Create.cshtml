@@ -1,0 +1,37 @@
+@model StudentBudgetSystem.Models.SavingsGoal
+@{ ViewData["Title"] = "New Savings Goal"; }
+
+<div class="container py-4" style="max-width:520px">
+    <h1 style="font-size:1.65rem;font-weight:800" class="mb-4">New Savings Goal</h1>
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:1.5rem">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="TargetAmount" class="form-label"></label>
+                <input asp-for="TargetAmount" class="form-control" />
+                <span asp-validation-for="TargetAmount" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="SavedAmount" class="form-label"></label>
+                <input asp-for="SavedAmount" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Deadline" class="form-label"></label>
+                <input asp-for="Deadline" type="date" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+            </div>
+            <button type="submit" class="btn btn-success" style="border-radius:10px;font-weight:600">Save</button>
+            <a asp-action="Index" class="ms-2">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }

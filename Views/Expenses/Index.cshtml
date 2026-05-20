@@ -1,0 +1,301 @@
+﻿@model StudentBudgetSystem.Models.ExpensesIndexViewModel
+@{
+    ViewData["Title"] = "Expenses";
+    var sym = Model.CurrencySymbol;
+
+    string SortLink(string column)
+    {
+        var nextDir = Model.SortBy == column && Model.SortDir == "asc" ? "desc" : "asc";
+        if (Model.SortBy != column) nextDir = "asc";
+        return Url.Action("Index", new
+        {
+            search = Model.Search,
+            category = Model.Category,
+            from = Model.From?.ToString("yyyy-MM-dd"),
+            to = Model.To?.ToString("yyyy-MM-dd"),
+            minAmount = Model.MinAmount,
+            maxAmount = Model.MaxAmount,
+            sortBy = column,
+            sortDir = nextDir,
+            page = 1
+        }) ?? "#";
+    }
+
+    string SortArrow(string column) =>
+        Model.SortBy == column ? (Model.SortDir == "asc" ? " ▲" : " ▼") : "";
+
+    object PageRoute(int p) => new
+    {
+        search = Model.Search,
+        category = Model.Category,
+        from = Model.From?.ToString("yyyy-MM-dd"),
+        to = Model.To?.ToString("yyyy-MM-dd"),
+        minAmount = Model.MinAmount,
+        maxAmount = Model.MaxAmount,
+        sortBy = Model.SortBy,
+        sortDir = Model.SortDir,
+        page = p
+    };
+
+    var pages = new List<int>();
+    if (Model.ShowPagination)
+    {
+        int start = Math.Max(1, Model.Page - 2);
+        int end = Math.Min(Model.TotalPages, Model.Page + 2);
+        for (int i = start; i <= end; i++) pages.Add(i);
+    }
+}
+
+<style>
+    :root {
+        --brand-green: #1e6641; --brand-green-light: #2d8653; --brand-green-pale: #e8f5ee;
+        --surface: #f0f4f8; --card-bg: #ffffff; --text-primary: #111827;
+        --text-muted: #6b7280; --border: #e5e7eb;
+    }
+    body { background-color: var(--surface); font-family: 'Segoe UI', system-ui, sans-serif; }
+    .page-header h1 { font-size: 1.65rem; font-weight: 800; color: var(--text-primary); margin-bottom: .15rem; }
+    .page-header p { color: var(--text-muted); font-size: .92rem; margin: 0; }
+    .btn-add-expense, .btn-apply {
+        background: var(--brand-green); color: #fff; border: none; border-radius: 10px;
+        padding: .55rem 1.2rem; font-size: .88rem; font-weight: 600; text-decoration: none;
+        display: inline-flex; align-items: center; gap: .4rem; transition: background .15s;
+    }
+    .btn-add-expense:hover, .btn-apply:hover { background: var(--brand-green-light); color: #fff; }
+    .btn-outline-green {
+        border: 1.5px solid var(--brand-green); color: var(--brand-green); background: #fff;
+        border-radius: 10px; padding: .5rem 1rem; font-size: .88rem; font-weight: 600;
+        text-decoration: none; display: inline-flex; align-items: center; gap: .35rem;
+    }
+    .btn-outline-green:hover { background: var(--brand-green-pale); color: var(--brand-green); }
+    .btn-clear {
+        border: 1px solid var(--border); color: var(--text-muted); background: #fff;
+        border-radius: 10px; padding: .5rem 1rem; font-size: .88rem; font-weight: 600; text-decoration: none;
+    }
+    .btn-clear:hover { background: #f9fafb; color: var(--text-primary); }
+    .filter-card, .expenses-card {
+        background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px;
+        box-shadow: 0 1px 6px rgba(0,0,0,.05);
+    }
+    .filter-card { padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+    .filter-card label { font-size: .75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+    .filter-card .form-control, .filter-card .form-select {
+        border-radius: 8px; border-color: var(--border); font-size: .88rem;
+    }
+    .results-count { font-size: .88rem; color: var(--text-muted); margin-bottom: .75rem; font-weight: 600; }
+    .expenses-card { overflow: hidden; }
+    .expenses-card table { margin-bottom: 0; font-size: .9rem; }
+    .expenses-card thead th {
+        font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+        color: var(--text-muted); border-bottom: 1px solid var(--border); padding: .8rem 1.5rem; background: #fafafa;
+    }
+    .expenses-card thead th a { color: inherit; text-decoration: none; }
+    .expenses-card thead th a:hover { color: var(--brand-green); }
+    .expenses-card tbody td { padding: .9rem 1.5rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .expenses-card tbody tr:last-child td { border-bottom: none; }
+    .expenses-card tbody tr:hover { background: #fafafa; }
+    .cat-icon-wrap { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .cat-badge { font-size: .72rem; font-weight: 600; padding: .25em .65em; border-radius: 20px; }
+    .action-link { font-size: .8rem; font-weight: 600; text-decoration: none; padding: .25rem .55rem; border-radius: 6px; }
+    .action-link.edit { color: var(--brand-green); background: var(--brand-green-pale); }
+    .action-link.detail { color: #3b82f6; background: #eff6ff; }
+    .action-link.del { color: #e11d48; background: #fff1f2; }
+    .notes-text { max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); font-size: .85rem; }
+    .empty-state { text-align: center; padding: 4rem 1rem; color: var(--text-muted); }
+    .pagination-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+    .pagination-info { font-size: .85rem; color: var(--text-muted); }
+    .page-nav { display: flex; gap: .35rem; list-style: none; padding: 0; margin: 0; }
+    .page-nav a, .page-nav span {
+        display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px;
+        padding: 0 .5rem; border-radius: 8px; font-size: .85rem; font-weight: 600; text-decoration: none;
+        border: 1px solid var(--border); color: var(--text-muted); background: #fff;
+    }
+    .page-nav a:hover { background: var(--brand-green-pale); color: var(--brand-green); border-color: var(--brand-green); }
+    .page-nav .active span { background: var(--brand-green); color: #fff; border-color: var(--brand-green); }
+    .page-nav .disabled span { opacity: .4; pointer-events: none; }
+</style>
+
+<div class="container-fluid px-3 px-md-4 py-4">
+    <div class="page-header d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+        <div>
+            <h1>All Expenses</h1>
+            <p>A full record of your spending.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <a asp-action="ExportCsv"
+               asp-route-search="@Model.Search"
+               asp-route-category="@Model.Category"
+               asp-route-from="@Model.From?.ToString("yyyy-MM-dd")"
+               asp-route-to="@Model.To?.ToString("yyyy-MM-dd")"
+               asp-route-minAmount="@Model.MinAmount"
+               asp-route-maxAmount="@Model.MaxAmount"
+               asp-route-sortBy="@Model.SortBy"
+               asp-route-sortDir="@Model.SortDir"
+               class="btn-outline-green">Export CSV</a>
+            <a asp-action="Create" class="btn-add-expense">+ Add Expense</a>
+        </div>
+    </div>
+
+    <div class="filter-card">
+        <form method="get" asp-action="Index">
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="search" value="@Model.Search" class="form-control" placeholder="Title or notes..." />
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-select">
+                        <option value="">All</option>
+                        @foreach (var cat in Model.Categories)
+                        {
+                            <option value="@cat" selected="@(Model.Category == cat)">@cat</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label">From</label>
+                    <input type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" class="form-control" />
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label">To</label>
+                    <input type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" class="form-control" />
+                </div>
+                <div class="col-6 col-md-1">
+                    <label class="form-label">Min</label>
+                    <input type="number" step="0.01" name="minAmount" value="@Model.MinAmount" class="form-control" />
+                </div>
+                <div class="col-6 col-md-1">
+                    <label class="form-label">Max</label>
+                    <input type="number" step="0.01" name="maxAmount" value="@Model.MaxAmount" class="form-control" />
+                </div>
+                <div class="col-12 col-md-auto d-flex gap-2">
+                    <input type="hidden" name="sortBy" value="@Model.SortBy" />
+                    <input type="hidden" name="sortDir" value="@Model.SortDir" />
+                    <button type="submit" class="btn-apply">Apply Filter</button>
+                    <a asp-action="Index" class="btn-clear">Clear</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="results-count">@Model.TotalCount result@(Model.TotalCount == 1 ? "" : "s") found</div>
+
+    @if (Model.ShowPagination)
+    {
+        <div class="pagination-info mb-2">
+            Showing @Model.StartIndex–@Model.EndIndex of @Model.TotalCount expenses
+        </div>
+    }
+
+    <div class="expenses-card">
+        <div class="table-responsive">
+            <table class="table table-borderless mb-0">
+                <thead>
+                    <tr>
+                        <th><a href="@SortLink("Title")">Title@(SortArrow("Title"))</a></th>
+                        <th><a href="@SortLink("Amount")">Amount@(SortArrow("Amount"))</a></th>
+                        <th><a href="@SortLink("Category")">Category@(SortArrow("Category"))</a></th>
+                        <th><a href="@SortLink("Date")">Date@(SortArrow("Date"))</a></th>
+                        <th>Notes</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Expenses.Any())
+                    {
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <div style="font-size:2.5rem;opacity:.4">🧾</div>
+                                    <div class="fw-semibold mb-1">No expenses found</div>
+                                    <div style="font-size:.85rem">Try adjusting your filters or add a new expense.</div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.Expenses)
+                        {
+                            string icon = item.Category?.ToLower() switch {
+                                "food" => "🍽️", "living" => "🏠", "transport" => "🚌",
+                                "education" => "📚", "health" => "💊", "entertainment" => "🎮", _ => "💳"
+                            };
+                            string badgeStyle = item.Category?.ToLower() switch {
+                                "food" => "background:#fff7ed;color:#c2410c",
+                                "living" => "background:#e8f5ee;color:#166534",
+                                "transport" => "background:#eff6ff;color:#1d4ed8",
+                                "education" => "background:#fdf4ff;color:#7e22ce",
+                                "health" => "background:#fff1f2;color:#be123c",
+                                "entertainment" => "background:#f0fdf4;color:#15803d",
+                                _ => "background:#f3f4f6;color:#374151"
+                            };
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <span class="cat-icon-wrap" style="background:var(--brand-green-pale)">@icon</span>
+                                        <span class="fw-semibold">@item.Title</span>
+                                    </div>
+                                </td>
+                                <td class="fw-semibold">@sym@item.Amount.ToString("N2")</td>
+                                <td><span class="cat-badge" style="@badgeStyle">@item.Category</span></td>
+                                <td style="color:var(--text-muted);font-size:.88rem">@item.Date.ToString("dd-MM-yyyy")</td>
+                                <td><span class="notes-text" title="@item.Notes">@item.Notes</span></td>
+                                <td class="text-end">
+                                    <div class="d-flex align-items-center justify-content-end gap-1">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="action-link edit">Edit</a>
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="action-link detail">Details</a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="action-link del">Delete</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (Model.ShowPagination)
+    {
+        <div class="pagination-bar">
+            <ul class="page-nav">
+                <li class="@(Model.Page <= 1 ? "disabled" : "")">
+                    @if (Model.Page > 1)
+                    { <a href="@Url.Action("Index", PageRoute(1))">First</a> }
+                    else { <span>First</span> }
+                </li>
+                <li class="@(Model.Page <= 1 ? "disabled" : "")">
+                    @if (Model.Page > 1)
+                    { <a href="@Url.Action("Index", PageRoute(Model.Page - 1))">Prev</a> }
+                    else { <span>Prev</span> }
+                </li>
+                @if (pages.FirstOrDefault() > 1)
+                {
+                    <li><span>…</span></li>
+                }
+                @foreach (var p in pages)
+                {
+                    <li class="@(p == Model.Page ? "active" : "")">
+                        @if (p == Model.Page) { <span>@p</span> }
+                        else { <a href="@Url.Action("Index", PageRoute(p))">@p</a> }
+                    </li>
+                }
+                @if (pages.LastOrDefault() < Model.TotalPages)
+                {
+                    <li><span>…</span></li>
+                }
+                <li class="@(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                    @if (Model.Page < Model.TotalPages)
+                    { <a href="@Url.Action("Index", PageRoute(Model.Page + 1))">Next</a> }
+                    else { <span>Next</span> }
+                </li>
+                <li class="@(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                    @if (Model.Page < Model.TotalPages)
+                    { <a href="@Url.Action("Index", PageRoute(Model.TotalPages))">Last</a> }
+                    else { <span>Last</span> }
+                </li>
+            </ul>
+        </div>
+    }
+</div>

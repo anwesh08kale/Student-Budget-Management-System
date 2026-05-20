@@ -1,0 +1,178 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - StudentBudgetSystem</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/StudentBudgetSystem.styles.css" asp-append-version="true" />
+    <style>
+        :root {
+            --brand-green:       #1e6641;
+            --brand-green-light: #2d8653;
+            --brand-green-pale:  #e8f5ee;
+            --surface:           #f0f4f8;
+            --text-primary:      #111827;
+            --text-muted:        #6b7280;
+            --border:            #e5e7eb;
+        }
+
+        /* ── Navbar ── */
+        .app-navbar {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            padding: 0 1.5rem;
+            height: 58px;
+            display: flex;
+            align-items: center;
+        }
+        .app-navbar .navbar-brand {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--brand-green) !important;
+            text-decoration: none;
+            letter-spacing: -.02em;
+            margin-right: 2rem;
+            flex-shrink: 0;
+        }
+        .app-navbar .nav-links {
+            display: flex;
+            align-items: center;
+            gap: .25rem;
+            flex-grow: 1;
+        }
+        .app-navbar .nav-link-item {
+            font-size: .88rem;
+            font-weight: 500;
+            color: var(--text-muted) !important;
+            text-decoration: none;
+            padding: .35rem .75rem;
+            border-radius: 7px;
+            transition: color .15s, background .15s;
+            white-space: nowrap;
+        }
+        .app-navbar .nav-link-item:hover {
+            color: var(--text-primary) !important;
+            background: var(--surface);
+        }
+        .app-navbar .nav-link-item.active {
+            color: var(--brand-green) !important;
+            font-weight: 700;
+            border-bottom: 2.5px solid var(--brand-green);
+            border-radius: 0;
+            padding-bottom: calc(.35rem - 2.5px);
+        }
+        /* right side auth area */
+        .app-navbar .nav-auth {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            flex-shrink: 0;
+        }
+        .app-navbar .nav-auth a,
+        .app-navbar .nav-auth button,
+        .app-navbar .nav-auth form {
+            font-size: .85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-decoration: none;
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: color .15s;
+        }
+        .app-navbar .nav-auth a:hover,
+        .app-navbar .nav-auth button:hover { color: var(--text-primary); }
+
+        /* mobile toggler */
+        .app-navbar .navbar-toggler {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: .3rem .5rem;
+        }
+        .app-navbar .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%2830,102,65,0.8%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+
+        /* ── Page body bg ── */
+        body {
+            background-color: var(--surface);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        /* ── Main content wrapper ── */
+        .main-content {
+            padding-top: 0;
+        }
+
+        /* ── Footer ── */
+        .app-footer {
+            border-top: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            font-size: .78rem;
+            color: var(--text-muted);
+            background: #ffffff;
+            margin-top: 2rem;
+        }
+        .app-footer a { color: var(--text-muted); text-decoration: none; }
+        .app-footer a:hover { color: var(--brand-green); }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="app-navbar navbar navbar-expand-md">
+            <a class="navbar-brand" asp-controller="Dashboard" asp-action="Index">StudentBudgetSystem</a>
+
+            <button class="navbar-toggler ms-auto" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <div class="nav-links me-auto">
+                    <a class="nav-link-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")"
+                       asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                    <a class="nav-link-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Expenses" ? "active" : "")"
+                       asp-controller="Expenses" asp-action="Index">Expenses</a>
+                    <a class="nav-link-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Budget" ? "active" : "")"
+                       asp-controller="Budget" asp-action="Index">Budget</a>
+                    <a class="nav-link-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "CategoryBudget" ? "active" : "")"
+                       asp-controller="CategoryBudget" asp-action="Index" style="font-size:.8rem;padding-left:.5rem">Category Limits</a>
+                    <a class="nav-link-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "SavingsGoals" ? "active" : "")"
+                       asp-controller="SavingsGoals" asp-action="Index">Savings Goals</a>
+                    <a class="nav-link-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "RecurringExpenses" ? "active" : "")"
+                       asp-controller="RecurringExpenses" asp-action="Index">Recurring</a>
+                    <a class="nav-link-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "MonthlySummary" ? "active" : "")"
+                       asp-controller="MonthlySummary" asp-action="Index">Reports</a>
+                    <a class="nav-link-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Chat" ? "active" : "")"
+                       asp-controller="Chat" asp-action="Index">AI Assistant</a>
+                </div>
+                <div class="nav-auth">
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="main-content">
+        <main role="main" class="pb-4">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="app-footer">
+        <div class="container-fluid px-3 px-md-4">
+            &copy; 2026 - StudentBudgetSystem
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,18 @@
+1. Install Visual Studio Community with:
+
+* ASP.NET and web development workload
+
+2. Extract zip
+
+3. Open StudentBudgetSystem.sln
+
+4. Wait for package restore
+
+5. Press Ctrl + F5
+
+6. If database issue happens:
+   Open Package Manager Console and run:
+
+Update-Database
+
+Then run project again.

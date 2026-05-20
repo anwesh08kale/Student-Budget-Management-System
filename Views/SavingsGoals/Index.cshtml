@@ -1,0 +1,83 @@
+@model StudentBudgetSystem.Models.SavingsGoalsIndexViewModel
+@{
+    ViewData["Title"] = "Savings Goals";
+    var sym = Model.CurrencySymbol;
+}
+
+<style>
+    :root { --brand-green: #1e6641; --brand-green-light: #2d8653; --brand-green-pale: #e8f5ee; --surface: #f0f4f8; --border: #e5e7eb; --text-muted: #6b7280; }
+    body { background: var(--surface); font-family: 'Segoe UI', system-ui, sans-serif; }
+    .page-header h1 { font-size: 1.65rem; font-weight: 800; }
+    .goal-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem 1.5rem; height: 100%; }
+    .progress-wrap { height: 10px; background: #e5e7eb; border-radius: 99px; overflow: hidden; margin: .75rem 0; }
+    .progress-fill { height: 100%; background: var(--brand-green); border-radius: 99px; }
+    .btn-green { background: var(--brand-green); color: #fff; border: none; border-radius: 10px; padding: .5rem 1rem; font-weight: 600; text-decoration: none; font-size: .88rem; }
+    .btn-green:hover { background: var(--brand-green-light); color: #fff; }
+    .btn-outline { border: 1px solid var(--border); border-radius: 10px; padding: .4rem .75rem; font-size: .8rem; font-weight: 600; text-decoration: none; color: var(--brand-green); }
+    .btn-del { color: #e11d48; }
+    .deadline { font-size: .82rem; color: var(--text-muted); }
+    .deadline.overdue { color: #e11d48; font-weight: 600; }
+    .contrib-form input { max-width: 100px; border-radius: 8px; }
+    .contrib-form button { border-radius: 8px; font-size: .8rem; font-weight: 600; }
+</style>
+
+<div class="container-fluid px-3 px-md-4 py-4">
+    <div class="page-header d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1>Savings Goals</h1>
+            <p class="text-muted mb-0">Track progress toward your financial targets.</p>
+        </div>
+        <a asp-action="Create" class="btn-green">+ New Goal</a>
+    </div>
+
+    @if (!Model.Goals.Any())
+    {
+        <div class="goal-card text-center py-5 text-muted">
+            <p class="mb-2">No savings goals yet.</p>
+            <a asp-action="Create" class="btn-green">Create your first goal</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var g in Model.Goals)
+            {
+                var pct = g.TargetAmount > 0 ? Math.Min(100, (int)((g.SavedAmount / g.TargetAmount) * 100)) : 0;
+                string deadlineText = "No deadline";
+                if (g.Deadline.HasValue)
+                {
+                    var days = (g.Deadline.Value.Date - DateTime.Today).Days;
+                    deadlineText = days < 0 ? $"Overdue ({Math.Abs(days)} days)" : $"{days} days left";
+                }
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="goal-card">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <h5 class="fw-bold mb-0">@g.Title</h5>
+                            <span class="badge" style="background:var(--brand-green-pale);color:var(--brand-green)">@pct%</span>
+                        </div>
+                        <p class="mb-1" style="font-size:.9rem">
+                            <strong>@sym@g.SavedAmount.ToString("N0")</strong>
+                            <span class="text-muted">of @sym@g.TargetAmount.ToString("N0")</span>
+                        </p>
+                        <div class="progress-wrap"><div class="progress-fill" style="width:@pct%"></div></div>
+                        <p class="deadline @(g.Deadline.HasValue && g.Deadline.Value.Date < DateTime.Today ? "overdue" : "")">@deadlineText</p>
+                        @if (!string.IsNullOrWhiteSpace(g.Notes))
+                        {
+                            <p class="text-muted small mb-2">@g.Notes</p>
+                        }
+                        <form asp-action="AddContribution" method="post" class="contrib-form d-flex gap-2 align-items-center mb-3">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@g.Id" />
+                            <input type="number" name="amount" step="0.01" min="0.01" class="form-control form-control-sm" placeholder="Amount" required />
+                            <button type="submit" class="btn btn-sm btn-green">Add Money</button>
+                        </form>
+                        <div class="d-flex gap-2">
+                            <a asp-action="Edit" asp-route-id="@g.Id" class="btn-outline">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@g.Id" class="btn-outline btn-del">Delete</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,104 @@
+﻿@model StudentBudgetSystem.Models.Expense
+
+@{
+    ViewData["Title"] = "Add Expense";
+}
+
+<div class="expense-page">
+
+    <div class="expense-card">
+
+        <div class="expense-header">
+            <h1>Add New Expense</h1>
+
+            <p>
+                Track your daily spending and manage your student finances smarter.
+            </p>
+        </div>
+
+        <form asp-action="Create">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Title" class="form-label"></label>
+
+                <input asp-for="Title"
+                       class="form-control modern-input"
+                       placeholder="Enter expense title" />
+
+                <span asp-validation-for="Title"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Amount" class="form-label"></label>
+
+                <input asp-for="Amount"
+                       class="form-control modern-input"
+                       placeholder="Enter amount" />
+
+                <span asp-validation-for="Amount"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Category" class="form-label"></label>
+
+                <input asp-for="Category"
+                       class="form-control modern-input"
+                       placeholder="Food, Travel, Bills..." />
+
+                <span asp-validation-for="Category"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Date" class="form-label"></label>
+
+                <input asp-for="Date"
+                       class="form-control modern-input"
+                       value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+
+                <span asp-validation-for="Date"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-4">
+                <label asp-for="Notes" class="form-label"></label>
+
+                <textarea asp-for="Notes"
+                          class="form-control modern-input"
+                          rows="4"
+                          placeholder="Optional notes"></textarea>
+
+                <span asp-validation-for="Notes"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-3">
+
+                <button type="submit"
+                        class="btn btn-success modern-btn">
+                    Add Expense
+                </button>
+
+                <a asp-action="Index"
+                       class="btn btn-outline-secondary modern-btn">
+                    Back
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

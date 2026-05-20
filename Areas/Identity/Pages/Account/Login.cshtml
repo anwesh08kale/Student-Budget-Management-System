@@ -1,0 +1,72 @@
+﻿@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="auth-page">
+
+    <div class="auth-card">
+
+        <h1 class="auth-title">Welcome Back</h1>
+
+        <p class="auth-subtitle">
+            Log in to continue managing your student finances.
+        </p>
+
+        <form id="account" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"
+                 role="alert"></div>
+
+            <div class="mb-3">
+                <input asp-for="Input.Email"
+                       class="form-control auth-input"
+                       placeholder="Email address" />
+
+                <span asp-validation-for="Input.Email"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <input asp-for="Input.Password"
+                       class="form-control auth-input"
+                       placeholder="Password" />
+
+                <span asp-validation-for="Input.Password"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-check mb-4">
+                <input class="form-check-input"
+                       asp-for="Input.RememberMe" />
+
+                <label class="form-check-label"
+                       asp-for="Input.RememberMe">
+                    Remember Me
+                </label>
+            </div>
+
+            <button type="submit"
+                    class="btn btn-success w-100 auth-btn">
+                Log In
+            </button>
+
+            <div class="auth-links mt-4">
+                <a asp-page="./Register"
+                       asp-route-returnUrl="@Model.ReturnUrl">
+                    Create Account
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

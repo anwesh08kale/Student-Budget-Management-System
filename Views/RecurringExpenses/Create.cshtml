@@ -1,0 +1,61 @@
+@model StudentBudgetSystem.Models.RecurringExpense
+
+@{
+    ViewData["Title"] = "Add Recurring Expense";
+}
+
+<div class="expense-page">
+    <div class="expense-card">
+        <div class="expense-header">
+            <h1>Add Recurring Expense</h1>
+            <p>Automatically creates an expense on the chosen day each month.</p>
+        </div>
+
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control modern-input" placeholder="e.g. Netflix" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Amount" class="form-label"></label>
+                <input asp-for="Amount" class="form-control modern-input" />
+                <span asp-validation-for="Amount" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Category" class="form-label"></label>
+                <input asp-for="Category" class="form-control modern-input" placeholder="Food, Living, Transport..." />
+                <span asp-validation-for="Category" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="DayOfMonth" class="form-label">Day of Month (1–28)</label>
+                <input asp-for="DayOfMonth" type="number" min="1" max="28" class="form-control modern-input" value="1" />
+                <span asp-validation-for="DayOfMonth" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control modern-input" rows="3"></textarea>
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="IsActive" class="form-check-input" checked />
+                <label asp-for="IsActive" class="form-check-label">Active</label>
+            </div>
+
+            <div class="d-flex gap-3">
+                <button type="submit" class="btn btn-success modern-btn">Save</button>
+                <a asp-action="Index" class="btn btn-outline-secondary modern-btn">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

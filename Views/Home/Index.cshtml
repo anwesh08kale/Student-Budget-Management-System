@@ -1,0 +1,89 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="hero-section">
+
+    <div class="hero-badge">
+        Built specifically for students
+    </div>
+
+    <h1 class="hero-title">
+        Master Your Finances,
+        <span>Ace Your Degree</span>
+    </h1>
+
+    <p class="hero-description">
+        The smart, stress-free way to track your daily expenses,
+        manage your monthly stipend, and build better financial habits.
+    </p>
+
+    <div class="hero-buttons">
+        <a asp-area="Identity"
+               asp-page="/Account/Login"
+               class="btn btn-success btn-lg px-4">
+            Get Started
+        </a>
+
+        <a asp-controller="Dashboard"
+               asp-action="Index"
+               class="btn btn-outline-secondary btn-lg px-4">
+            Dashboard
+        </a>
+    </div>
+
+</section>
+
+<section class="features-section">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Everything you need, nothing you don’t</h2>
+
+            <p class="text-muted mt-3">
+                Designed for students to manage budgets, track expenses,
+                and understand spending habits easily.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <h4>Smart Expense Tracking</h4>
+
+                    <p>
+                        Log and categorize your expenses quickly
+                        with a clean and minimal interface.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <h4>Visual Budgeting</h4>
+
+                    <p>
+                        Understand your spending using charts,
+                        progress bars, and financial summaries.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <h4>Student First Design</h4>
+
+                    <p>
+                        Built specifically for students with simplicity,
+                        readability, and ease-of-use in mind.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
